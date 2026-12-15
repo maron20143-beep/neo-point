@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071329">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>NEO POINT</title>
+<style>
+:root{color-scheme:dark;--bg:#071329;--panel:#10213f;--cyan:#35dfff;--pink:#ff4fc8;--muted:#a9bad4}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#071329,#101a35);color:#f5f8ff;font-family:system-ui,sans-serif}
+header{padding:22px 18px 12px;text-align:center}h1{margin:0;color:var(--cyan);letter-spacing:2px;font-size:29px}header p{color:var(--muted);margin:5px}
+main{max-width:560px;margin:auto;padding:12px 16px 36px}.balance,.panel{background:var(--panel);border:1px solid #24466c;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 8px 25px #0004}
+.balance{text-align:center}.small{color:var(--muted);font-size:13px}.points{font-size:40px;font-weight:800;color:var(--cyan);margin:4px}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+button{background:#14365b;color:white;border:1px solid #2c6689;border-radius:12px;padding:13px;font-size:15px;font-weight:700}
+button.primary{background:linear-gradient(90deg,#087da5,#5c3eaa);border:0}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #42617e;background:#08182f;color:white;margin:7px 0 12px}
+h2{font-size:18px;margin:0 0 12px;color:#8eeeff}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:8px 0}
+.notice{font-size:12px;color:#b6c7dc;line-height:1.6}.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>NEO POINT</h1><p>広告なし・ポイント体験版</p></header>
+<main>
+<section class="balance"><div class="small">現在のポイント（この端末でのデモ）</div><div class="points" id="balance">0 PT</div><div class="small">10 PT = 1円</div></section>
+<nav>
+<button onclick="show('move')">🚶 移動ポイント</button><button onclick="show('missions')">🎯 ミッション</button>
+<button onclick="show('exchange')">🎁 交換メニュー</button><button onclick="show('history')">📜 履歴</button>
+</nav>
+<section id="move" class="panel"><h2>移動ポイント（デモ）</h2>
+<label>移動距離（km）</label><input id="km" type="number" min="0" step="0.1" placeholder="例：2.5">
+<label>移動時間（10分単位）</label><input id="mins" type="number" min="0" step="1" placeholder="例：3">
+<button class="primary" onclick="addMove()">ポイントを計算して追加</button>
+<p class="notice">計算ルール：1kmにつき10 PT、10分につき5 PT。安全な場所に到着してから入力してね。運転中・自転車走行中の操作は禁止。これは手入力のデモで、GPS計測ではありません。</p></section>
+<section id="missions" class="panel hidden"><h2>ミッション</h2>
+<div class="row"><span>デモミッションを完了</span><button onclick="add(20,'ミッション')">+20 PT</button></div>
+<div class="row"><span>ログインボーナス（デモ）</span><button onclick="add(10,'ログイン')">+10 PT</button></div>
+<div class="row"><span>ミニゲーム（デモ）</span><button onclick="add(5,'ミニゲーム')">+5 PT</button></div>
+<p class="notice">実際のアンケート・ゲーム連携や不正防止機能は未実装です。</p></section>
+<section id="exchange" class="panel hidden"><h2>交換メニュー</h2>
+<p>最低交換：1,000 PT（100円相当）</p>
+<div class="row"><span>現金</span><b>準備中</b></div><div class="row"><span>PayPay</span><b>準備中</b></div><div class="row"><span>ギフトカード・電子マネー</span><b>準備中</b></div><div class="row"><span>ゲーム特典・デジタルギフト</span><b>準備中</b></div>
+<p class="notice">このデモでは実際の交換・送金はできません。提携、法令確認、運営資金、本人確認等の準備が必要です。</p></section>
+<section id="history" class="panel hidden"><h2>ポイント履歴</h2><div id="entries" class="notice">まだ履歴はありません。</div><button onclick="resetDemo()">デモをリセット</button></section>
+<p class="notice">NEO POINTは試作版です。ポイントは画面上のデモ値で、実際の金銭的価値・換金性はありません。再読み込みするとリセットされます。</p>
+</main>
+<script>
+let total=0, logs=[];
+function render(){document.getElementById('balance').textContent=total+' PT';document.getElementById('entries').innerHTML=logs.length?logs.map(x=>`<div class="row"><span>${x.name}</span><b>+${x.pt} PT</b></div>`).join(''):'まだ履歴はありません。'}
+function add(pt,name){total+=pt;logs.unshift({pt,name});render()}
+function addMove(){let km=Math.max(0,Number(document.getElementById('km').value)||0),m=Math.max(0,Number(document.getElementById('mins').value)||0);let pt=Math.floor(km*10)+Math.floor(m)*5;if(pt>0)add(pt,'移動（手入力デモ）');else alert('距離か時間を入力してね');}
+function show(id){document.querySelectorAll('main section.panel').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+function resetDemo(){total=0;logs=[];render()}
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
